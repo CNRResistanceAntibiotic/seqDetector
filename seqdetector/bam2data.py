@@ -196,7 +196,7 @@ def bam_count_extract(bam_count_file, feature_name, header, output_dir, bam_file
         return ''
 
 
-def bam_plot(input_bam, output_dir, feature_name):
+def bam_plot(input_bam, output_dir, feature_name,position):
     print(input_bam, output_dir, feature_name)
     gene = feature_name.split('__')[0]
     pattern = re.compile('([0-9a-zA-Z_-]+):*([0-9]*)-*([0-9]*)')
@@ -276,7 +276,7 @@ def main(bam_file, fasta_ref, position, output_dir, feature_name, force=False, m
         else:
             print("\n Error ! No data file produced \n")
     if plot:
-        plot_file = bam_plot(bam_file, output_dir, feature_name)
+        plot_file = bam_plot(bam_file, output_dir, feature_name, position)
         if plot_file:
             out_file_list.append(plot_file)
         else:
