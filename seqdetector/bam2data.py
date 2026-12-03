@@ -213,7 +213,7 @@ def bam_plot(input_bam, output_dir, feature_name,position):
     plot_file = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}_plot")
     bed_file = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}.bed")
     #
-    with open(bed_file, "r") as bed:
+    with open(bed_file, "w") as bed:
         bed.write(f"{contig}_{start}_{end}\t100\t{end-start-100}\t{gene}\t.\t+")
     # get extract subset bam
     extract_region(input_bam, output_bam, contig, start-100, end+100)
