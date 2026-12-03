@@ -136,10 +136,22 @@ def bam_count_stats(bam_count_file, feature_name, header, output_dir, bam_file):
             df_data = pd.DataFrame.from_dict(result_data)
             df_stat = pd.DataFrame.from_dict(result_stat)
             weighted_mean = ((df_stat.multiply(df_data['size'], axis=0).sum()).div(df_data['size'].sum(), axis=0)).round(2)
-            df_stat = df_stat.append(weighted_mean, ignore_index=True)
+            # OLD
+            #df_stat = df_stat.append(weighted_mean, ignore_index=True)
+            df_stat = pd.concat([df_stat, pd.DataFrame([weighted_mean])], ignore_index=True)
             df_stat = df_stat.round(2)
-            df_data = df_data.append([{'ID': 'Overall', 'size': df_data['size'].sum(), 'end': '-', 'start': '-'}],
-                                     ignore_index=True)
+            # OLD
+            #df_data = df_data.append([{'ID': 'Overall', 'size': df_data['size'].sum(), 'end': '-', 'start': '-'}],
+            #                         ignore_index=True)
+            df_data = pd.concat([df_data,
+                pd.DataFrame([{
+                    'ID': 'Overall',
+                    'size': df_data['size'].sum(),
+                    'end': '-',
+                    'start': '-'
+                }])], ignore_index=True)
+
+
             df = pd.concat([df_data, df_stat], axis=1)
             df.sort_values('size', inplace=True)
             df.to_csv(f'{out_file}.csv', sep='\t', header=True, index=True)
@@ -251,8 +263,6 @@ def main(bam_file, fasta_ref, position, output_dir, feature_name, force=False, m
              'avg_distance_to_q2_start_in_q2_reads:avg_clipped_length:avg_distance_to_effective_3p_end'
 
     out_file_list = [bam_count_file]
-    print("plot")
-    print(plot)
     if stats:
         stat_file = bam_count_stats(bam_count_file, feature_name, header, output_dir, bam_file)
         if stat_file:
