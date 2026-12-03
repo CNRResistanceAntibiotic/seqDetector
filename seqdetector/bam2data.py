@@ -5,7 +5,7 @@ import argparse
 from collections import OrderedDict
 from subprocess import Popen, PIPE, STDOUT
 from seqdetector import extract_bam_region
-
+import pysam
 import numpy as np
 import pandas as pd
 
