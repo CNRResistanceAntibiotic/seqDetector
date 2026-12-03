@@ -278,17 +278,29 @@ def extract_region(
         if bam.header.get("RG"):
             header["RG"] = bam.header["RG"]
 
-        with pysam.AlignmentFile(
-            output_bam,
-            "wb",
-            header=header
-        ) as out:
+        # Vérification de l'existence du contig dans le BAM
+        if contig not in bam.references:
+            raise ValueError(f"Contig '{contig}' absent du BAM.")
 
-            for read in bam.fetch(
-                contig,
-                region_start,
-                region_end
-            ):
+        # Récupération de la longueur du contig
+        contig_length = bam.get_reference_length(contig)
+
+        # Vérification des coordonnées
+        if start < 1:
+            raise ValueError(f"Position start invalide : {start} (minimum 1).")
+
+        if end < start:
+            raise ValueError(f"Position end ({end}) inférieure à start ({start}).")
+
+        if end > contig_length:
+            raise ValueError(
+                f"Position end ({end}) hors limites du contig '{contig}' "
+                f"(longueur : {contig_length})."
+            )
+
+        with pysam.AlignmentFile(output_bam, "wb",  header=header) as out:
+
+            for read in bam.fetch(contig,region_start,region_end):
 
                 new_read = clip_read(
                     read,
