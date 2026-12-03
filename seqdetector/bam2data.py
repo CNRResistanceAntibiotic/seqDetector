@@ -4,6 +4,7 @@ import re
 import argparse
 from collections import OrderedDict
 from subprocess import Popen, PIPE, STDOUT
+from seqdetector import extract_bam_region
 
 import numpy as np
 import pandas as pd
@@ -118,12 +119,7 @@ def bam_count_stats(bam_count_file, feature_name, header, output_dir, bam_file):
                 if base == ref:
                     ctg_ref_depth.append(int(data['count']))
                     ctg_ref_qual.append(round(float(data['avg_base_quality']), 2))
-        """
-        print(start)
-        print(end)
-        print(base_nb)
-        print(ctgs)
-        """
+
         if ctgs:
             d = OrderedDict([('ID', ctgs[-1]), ('start', start), ('end', end), ('size', base_nb)])
             result_data.append(d)
@@ -188,6 +184,31 @@ def bam_count_extract(bam_count_file, feature_name, header, output_dir, bam_file
         return ''
 
 
+def bam_plot(input_bam, output_dir, feature_name):
+    gene = feature_name.split('__')[0]
+    pattern = re.compile('([0-9a-zA-Z_-]+):*([0-9]*)-*([0-9]*)')
+    match = pattern.match(position)
+    contig = start = end = ""
+    if match:
+        element1, element2, element3 = match.groups()
+        contig = element1
+        start = int(element2)
+        end = int(element3)
+    #
+    output_bam = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}.bam")
+    plot_file = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}_plot")
+    bed_file = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}.bed")
+    #
+    with open(bed_file, "r") as bed:
+        bed.write(f"{contig}_{start}_{end}\t100\t{end-start-100}\t{gene}\t.\t+")
+    # get extract subset bam
+    extract_region(input_bam, output_bam, contig, start-100, end+100)
+    # get plot
+    cmd = f"bamdash -b {output_bam} -t {bed_file} -c 0 -q 0 -p {plot_file}"
+    process = Popen(cmd, shell=True, stdout=PIPE, stderr=STDOUT).stdout.read()
+
+    return plot_file
+
 def pre_main(args):
     bam_file = args.bam_file
     fasta_ref = args.fas_file
@@ -240,6 +261,12 @@ def main(bam_file, fasta_ref, position, output_dir, feature_name, force=False, m
             out_file_list.append(data_file)
         else:
             print("\n Error ! No data file produced \n")
+    if plot:
+        plot_file = bam_plot(bam_file, output_dir, feature_name)
+        if plot_file:
+            out_file_list.append(plot_file)
+        else:
+            print("\n Error ! No plot file produced \n")
     return out_file_list
 
 

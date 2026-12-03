@@ -109,7 +109,8 @@ def dna_extract_quality_and_depth(bam_file, fas_file, blastn_results, out_prefix
 
         if not (os.path.exists(data_outfile) and not os.path.exists(stat_outfile)) or force:
             bam2data.main(bam_file=bam_file, fasta_ref=fas_file, position=position, output_dir=out_dir,
-                          feature_name=feature_name, force=True, mapping_qual=0, base_qual=0, stats=True, data=True)
+                          feature_name=feature_name, force=True, mapping_qual=0, base_qual=0, stats=True, data=True,
+                          plot=True)
         if os.path.exists(stat_outfile):
             result = read_bam_stat(stat_outfile)
             data['mean_qual'] = round(float(result['Ref_quali_mean']), 1)
@@ -184,7 +185,8 @@ def cds_extract_quality_and_depth(bam_file, fas_file, dmnd_results, out_prefix, 
         feature_name = feature_name + f"_{ctg}_{start}-{end}"
 
         bam2data.main(bam_file=bam_file, fasta_ref=fas_file, position=position, output_dir=out_dir,
-                      feature_name=feature_name, force=True, mapping_qual=0, base_qual=0, stats=True, data=True)
+                      feature_name=feature_name, force=True, mapping_qual=0, base_qual=0, stats=True, data=True,
+                      plot=True)
 
         #####
 
