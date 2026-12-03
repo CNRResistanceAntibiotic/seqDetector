@@ -213,10 +213,34 @@ def bam_plot(input_bam, output_dir, feature_name,position):
     plot_file = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}_plot")
     bed_file = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}.bed")
     #
+    frame_base = 100
+    with pysam.AlignmentFile(input_bam, "rb") as bam:
+        # Vérification de l'existence du contig dans le BAM
+        if contig not in bam.references:
+            raise ValueError(f"Contig '{contig}' absent du BAM.")
+
+        # Récupération de la longueur du contig
+        contig_length = bam.get_reference_length(contig)
+
+        # Vérification des coordonnées
+        if start < 1:
+           print(f"Position start invalide : {start} (minimum 1).")
+           frame_base = 0
+
+        if end < start:
+            raise ValueError(f"Position end ({end}) inférieure à start ({start}).")
+
+        if end > contig_length:
+            print(
+                f"Position end ({end}) hors limites du contig '{contig}' "
+                f"(longueur : {contig_length})."
+            )
+            frame_base = 0
+    #
     with open(bed_file, "w") as bed:
-        bed.write(f"{contig}_{start}_{end}\t100\t{end-start-100}\t{gene}\t.\t+")
+        bed.write(f"{contig}_{start-frame_base}_{end+frame_base}\t{frame_base}\t{end-start-frame_base}\t{gene}\t.\t+")
     # get extract subset bam
-    extract_bam_region.extract_region(input_bam, output_bam, contig, start-100, end+100)
+    extract_bam_region.extract_region(input_bam, output_bam, contig, start-frame_base, end+frame_base)
     # get plot
     cmd = f"bamdash -b {output_bam} -t {bed_file} -c 0 -q 0 -p {plot_file}"
     process = Popen(cmd, shell=True, stdout=PIPE, stderr=STDOUT).stdout.read()

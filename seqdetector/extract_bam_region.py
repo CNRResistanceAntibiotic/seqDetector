@@ -248,8 +248,7 @@ def extract_region(
     output_bam,
     contig,
     start,
-    end
-):
+    end):
 
     # samtools : coordonnées 1-based inclusives
     region_start = start - 1
