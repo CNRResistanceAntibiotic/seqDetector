@@ -185,6 +185,7 @@ def bam_count_extract(bam_count_file, feature_name, header, output_dir, bam_file
 
 
 def bam_plot(input_bam, output_dir, feature_name):
+    print(input_bam, output_dir, feature_name)
     gene = feature_name.split('__')[0]
     pattern = re.compile('([0-9a-zA-Z_-]+):*([0-9]*)-*([0-9]*)')
     match = pattern.match(position)
@@ -195,6 +196,7 @@ def bam_plot(input_bam, output_dir, feature_name):
         start = int(element2)
         end = int(element3)
     #
+    print(output_dir, gene, contig, start, end)
     output_bam = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}.bam")
     plot_file = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}_plot")
     bed_file = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}.bed")
@@ -224,7 +226,7 @@ def pre_main(args):
 
 
 def main(bam_file, fasta_ref, position, output_dir, feature_name, force=False, mapping_qual=0, base_qual=0, stats=False,
-         data=False):
+         data=False, plot=False):
 
     mapping_qual = int(mapping_qual)
     base_qual = int(base_qual)
@@ -249,6 +251,8 @@ def main(bam_file, fasta_ref, position, output_dir, feature_name, force=False, m
              'avg_distance_to_q2_start_in_q2_reads:avg_clipped_length:avg_distance_to_effective_3p_end'
 
     out_file_list = [bam_count_file]
+    print("plot")
+    print(plot)
     if stats:
         stat_file = bam_count_stats(bam_count_file, feature_name, header, output_dir, bam_file)
         if stat_file:
