@@ -216,7 +216,7 @@ def bam_plot(input_bam, output_dir, feature_name,position):
     with open(bed_file, "w") as bed:
         bed.write(f"{contig}_{start}_{end}\t100\t{end-start-100}\t{gene}\t.\t+")
     # get extract subset bam
-    extract_region(input_bam, output_bam, contig, start-100, end+100)
+    extract_bam_region.extract_region(input_bam, output_bam, contig, start-100, end+100)
     # get plot
     cmd = f"bamdash -b {output_bam} -t {bed_file} -c 0 -q 0 -p {plot_file}"
     process = Popen(cmd, shell=True, stdout=PIPE, stderr=STDOUT).stdout.read()
