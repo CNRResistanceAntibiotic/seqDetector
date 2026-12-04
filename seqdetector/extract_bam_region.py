@@ -286,15 +286,15 @@ def extract_region(
 
         # Vérification des coordonnées
         if start < 1:
-            raise ValueError(f"Position start invalide : {start} (minimum 1).")
+            raise ValueError(f"Position start invalide : {start} (minimum 1) !!!")
 
         if end < start:
-            raise ValueError(f"Position end ({end}) inférieure à start ({start}).")
+            raise ValueError(f"Position end ({end}) inférieure à start ({start})  !!!")
 
         if end > contig_length:
             raise ValueError(
                 f"Position end ({end}) hors limites du contig '{contig}' "
-                f"(longueur : {contig_length})."
+                f"(longueur : {contig_length}) !!!"
             )
 
         with pysam.AlignmentFile(output_bam, "wb",  header=header) as out:

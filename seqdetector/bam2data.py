@@ -197,7 +197,7 @@ def bam_count_extract(bam_count_file, feature_name, header, output_dir, bam_file
 
 
 def bam_plot(input_bam, output_dir, feature_name,position):
-    print(input_bam, output_dir, feature_name)
+
     gene = feature_name.split('__')[0]
     pattern = re.compile('([0-9a-zA-Z_-]+):*([0-9]*)-*([0-9]*)')
     match = pattern.match(position)
@@ -208,7 +208,6 @@ def bam_plot(input_bam, output_dir, feature_name,position):
         start = int(element2)
         end = int(element3)
     #
-    print(output_dir, gene, contig, start, end)
     output_bam = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}.bam")
     plot_file = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}_plot")
     bed_file = os.path.join(output_dir, f"{gene}_{contig}_{start}_{end}.bed")
@@ -228,7 +227,7 @@ def bam_plot(input_bam, output_dir, feature_name,position):
            frame_base = 0
 
         if end < start:
-            raise ValueError(f"Position end ({end}) inférieure à start ({start}).")
+            print(f"Position end ({end}) inférieure à start ({start}).")
 
         if end > contig_length:
             print(
@@ -240,12 +239,13 @@ def bam_plot(input_bam, output_dir, feature_name,position):
     with open(bed_file, "w") as bed:
         bed.write(f"{contig}_{start-frame_base}_{end+frame_base}\t{frame_base}\t{end-start-frame_base}\t{gene}\t.\t+")
     # get extract subset bam
+    print(input_bam, output_bam, contig, start-frame_base, end+frame_base)
     extract_bam_region.extract_region(input_bam, output_bam, contig, start-frame_base, end+frame_base)
     # get plot
     cmd = f"bamdash -b {output_bam} -t {bed_file} -c 0 -q 0 -p {plot_file}"
     process = Popen(cmd, shell=True, stdout=PIPE, stderr=STDOUT).stdout.read()
-
     return plot_file
+
 
 def pre_main(args):
     bam_file = args.bam_file
