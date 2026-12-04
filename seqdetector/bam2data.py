@@ -226,14 +226,14 @@ def bam_plot(input_bam, output_dir, feature_name,position):
         print(start, end, frame_base)
 
         # Vérification des coordonnées
-        if start < 1:
+        if start+frame_base < 1:
            print(f"Position start invalide : {start} (minimum 1).")
            frame_base = 0
 
         if end < start:
             print(f"Position end ({end}) inférieure à start ({start}).")
 
-        if end > contig_length:
+        if end+frame_base > contig_length:
             print(
                 f"Position end ({end}) hors limites du contig '{contig}' "
                 f"(longueur : {contig_length})."
