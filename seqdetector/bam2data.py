@@ -221,6 +221,10 @@ def bam_plot(input_bam, output_dir, feature_name,position):
         # Récupération de la longueur du contig
         contig_length = bam.get_reference_length(contig)
 
+        print(contig, contig_length)
+
+        print(start, end, frame_base)
+
         # Vérification des coordonnées
         if start < 1:
            print(f"Position start invalide : {start} (minimum 1).")
@@ -228,10 +232,6 @@ def bam_plot(input_bam, output_dir, feature_name,position):
 
         if end < start:
             print(f"Position end ({end}) inférieure à start ({start}).")
-
-        if start <= 0:
-            print(f"Start position ({start}) can not be negative.")
-            frame_base = 0
 
         if end > contig_length:
             print(
@@ -243,7 +243,7 @@ def bam_plot(input_bam, output_dir, feature_name,position):
     with open(bed_file, "w") as bed:
         bed.write(f"{contig}_{start-frame_base}_{end+frame_base}\t{frame_base}\t{end-start-frame_base}\t{gene}\t.\t+")
     # get extract subset bam
-    print(input_bam, output_bam, contig, start-frame_base, end+frame_base)
+    print(input_bam, output_bam, contig, start, end, start-frame_base, end+frame_base, frame_base)
     extract_bam_region.extract_region(input_bam, output_bam, contig, start-frame_base, end+frame_base)
     # get plot
     cmd = f"bamdash -b {output_bam} -t {bed_file} -c 0 -q 0 -p {plot_file}"
