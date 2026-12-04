@@ -229,6 +229,10 @@ def bam_plot(input_bam, output_dir, feature_name,position):
         if end < start:
             print(f"Position end ({end}) inférieure à start ({start}).")
 
+        if start <= 0:
+            print(f"Start position ({start}) can not be negative.")
+            frame_base = 0
+
         if end > contig_length:
             print(
                 f"Position end ({end}) hors limites du contig '{contig}' "
