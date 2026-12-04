@@ -241,7 +241,7 @@ def bam_plot(input_bam, output_dir, feature_name,position):
             frame_base = 0
     #
     with open(bed_file, "w") as bed:
-        bed.write(f"{contig}_{start-frame_base}_{end+frame_base}\t{frame_base}\t{end-start-frame_base}\t{gene}\t.\t+")
+        bed.write(f"{contig}_{start-frame_base}_{end+frame_base}\t{frame_base}\t{end-start+frame_base}\t{gene}\t.\t+")
     # get extract subset bam
     print(input_bam, output_bam, contig, start, end, start-frame_base, end+frame_base, frame_base)
     extract_bam_region.extract_region(input_bam, output_bam, contig, start-frame_base, end+frame_base)
