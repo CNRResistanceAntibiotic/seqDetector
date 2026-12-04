@@ -304,7 +304,10 @@ def main(bam_file, fasta_ref, position, output_dir, feature_name, force=False, m
         else:
             print("\n Error ! No data file produced \n")
     if plot:
-        plot_file = bam_plot(bam_file, output_dir, feature_name, position)
+        output_dir_plot = os.path.join(os.path.dirname(output_dir), "plot_coverage")
+        if not os.path.exists(output_dir_plot):
+            os.mkdir(output_dir_plot)
+        plot_file = bam_plot(bam_file, output_dir_plot, feature_name, position)
         if plot_file:
             out_file_list.append(plot_file)
         else:
